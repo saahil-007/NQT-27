@@ -111,7 +111,7 @@ export function DeployGuideView() {
         <div className="p-4">
           <p className="text-xs text-slate-500 dark:text-slate-400">SPA Routing</p>
           <p className="mt-1 font-mono text-sm font-semibold text-slate-900 dark:text-slate-100">
-            public/_redirects
+            Native (No _redirects)
           </p>
         </div>
       </section>
@@ -119,7 +119,7 @@ export function DeployGuideView() {
       {method === 'git' && (
         <section className="surface-card rounded-xl border p-5 sm:p-6 shadow-xs">
           <h2 className="font-display text-base font-semibold text-slate-900 dark:text-slate-100">
-            Option A · GitHub + Cloudflare Pages (Recommended)
+            Option A · GitHub + Cloudflare Pages / Workers (Recommended)
           </h2>
           <ol className="mt-4 flex flex-col gap-5 text-sm text-slate-700 dark:text-slate-300">
             <li>
@@ -136,7 +136,7 @@ export function DeployGuideView() {
                 2. Connect repo in Cloudflare Dashboard
               </p>
               <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
-                Sign in to dash.cloudflare.com → Workers &amp; Pages → Create → Pages → Connect to Git → select your repository.
+                Sign in to dash.cloudflare.com → Workers &amp; Pages → Create → Pages (or Workers Static Assets) → Connect to Git → select your repository.
               </p>
             </li>
             <li>
@@ -146,16 +146,16 @@ export function DeployGuideView() {
               <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 Set Framework preset to <strong>Vite</strong>, Build command to{' '}
                 <code className="font-mono">npm run build</code>, and Build output directory to{' '}
-                <code className="font-mono">dist</code>.
+                <code className="font-mono">dist</code>. (If deploying as a Worker with Static Assets, set deploy command to <code className="font-mono">npx wrangler deploy --assets=dist</code>.)
               </p>
             </li>
             <li>
               <p className="font-semibold text-slate-900 dark:text-slate-100">
-                4. Authorize your *.pages.dev domain in Firebase Console
+                4. Authorize your live domain in Firebase Console
               </p>
               <p className="mt-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                 Open <strong>Firebase Console → Authentication → Settings → Authorized domains</strong> and add your live{' '}
-                <code className="font-mono">*.pages.dev</code> (and custom domain) so Google Cloud Sync works on Cloudflare.
+                <code className="font-mono">*.pages.dev</code> or <code className="font-mono">*.workers.dev</code> hostname so Google Cloud Sync works on Cloudflare.
               </p>
             </li>
           </ol>
@@ -228,9 +228,9 @@ export function DeployGuideView() {
         <div className="mt-3 grid grid-cols-1 gap-2 sm:grid-cols-2">
           {[
             { id: 'c1', label: 'Verified npm run build produces dist/ cleanly' },
-            { id: 'c2', label: 'Confirmed public/_redirects is inside dist/' },
-            { id: 'c3', label: 'Added *.pages.dev to Firebase Authorized Domains' },
-            { id: 'c4', label: 'Tested live *.pages.dev URL on mobile and desktop' },
+            { id: 'c2', label: 'Confirmed no conflicting _redirects file in public/' },
+            { id: 'c3', label: 'Added *.pages.dev / *.workers.dev to Firebase Authorized Domains' },
+            { id: 'c4', label: 'Tested live Cloudflare URL on mobile and desktop' },
           ].map((item) => {
             const done = Boolean(checkedSteps[item.id]);
             return (
