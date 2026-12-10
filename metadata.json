@@ -1,0 +1,6 @@
+{
+  "name": "TCS NQT 150 Coding Sheet",
+  "description": "Interactive coding tracker for TCS NQT problems with LeetCode, CodeChef, and Codeforces problem equivalents, status checkboxes, difficulty tags, and Google Docs export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

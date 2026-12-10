@@ -1,0 +1,152 @@
+{
+  "entities": {
+    "UserSheetProgress": {
+      "title": "UserSheetProgress",
+      "description": "Stores per-problem solved status, revisit bookmark, solvedDate, and personal notes for a single coding sheet owned by an authenticated user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "sheetId": {
+          "type": "string",
+          "description": "Identifier of the coding sheet.",
+          "enum": ["nqt-150", "placements-250"],
+          "maxLength": 32
+        },
+        "entries": {
+          "type": "object",
+          "description": "Map keyed by problem ID string containing solved, revisit, note, solvedDate, and updatedAt."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server creation timestamp."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server last-updated timestamp."
+        }
+      },
+      "required": ["ownerId", "sheetId", "entries", "createdAt", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Stores daily solve activity heatmap counts and persistent workspace UI state (active sheet, tab, filters, collapsed topics, expanded notes, timer, theme).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner.",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "dailyActivity": {
+          "type": "object",
+          "description": "Map of YYYY-MM-DD local date keys to solved problem counts."
+        },
+        "activeSheet": {
+          "type": "string",
+          "enum": ["nqt-150", "placements-250"],
+          "maxLength": 32
+        },
+        "activeTab": {
+          "type": "string",
+          "enum": ["sheet", "topics", "revision", "export", "deploy"],
+          "maxLength": 24
+        },
+        "search": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "selectedTopic": {
+          "type": "string",
+          "maxLength": 64
+        },
+        "difficulty": {
+          "type": "string",
+          "enum": ["All", "Easy", "Medium", "Hard"],
+          "maxLength": 16
+        },
+        "status": {
+          "type": "string",
+          "enum": ["all", "todo", "solved", "revisit"],
+          "maxLength": 16
+        },
+        "viewMode": {
+          "type": "string",
+          "enum": ["grouped", "flat"],
+          "maxLength": 16
+        },
+        "collapsedTopics": {
+          "type": "object",
+          "description": "Map of topic name to collapsed boolean."
+        },
+        "expandedNotes": {
+          "type": "object",
+          "description": "Map of sheetId:problemId to expanded boolean."
+        },
+        "timerMode": {
+          "type": "string",
+          "enum": ["25m", "45m", "stopwatch"],
+          "maxLength": 16
+        },
+        "timerSeconds": {
+          "type": "number",
+          "description": "Saved timer value in seconds."
+        },
+        "theme": {
+          "type": "string",
+          "enum": ["light", "dark"],
+          "maxLength": 16
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "ownerId",
+        "dailyActivity",
+        "activeSheet",
+        "activeTab",
+        "search",
+        "selectedTopic",
+        "difficulty",
+        "status",
+        "viewMode",
+        "collapsedTopics",
+        "expandedNotes",
+        "timerMode",
+        "timerSeconds",
+        "theme",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/userSheets/{docKey}": {
+      "schema": {
+        "$ref": "#/entities/UserSheetProgress"
+      },
+      "description": "Per-user per-sheet problem tracking progress keyed by {uid}__{sheetId}."
+    },
+    "/userPreferences/{userId}": {
+      "schema": {
+        "$ref": "#/entities/UserPreferences"
+      },
+      "description": "Per-user daily heatmap counts and persistent workspace UI state keyed by {uid}."
+    }
+  }
+}

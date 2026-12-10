@@ -1,0 +1,134 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net (Default Deny)
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Reusable Global Helpers
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerified() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isValidSheetId(sheetId) {
+      return sheetId is string && sheetId.size() <= 32 && sheetId in ['nqt-150', 'placements-250'];
+    }
+
+    function isValidUserSheet(data) {
+      return data.keys().hasAll(['ownerId', 'sheetId', 'entries', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['ownerId', 'sheetId', 'entries', 'createdAt', 'updatedAt'])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && isValidSheetId(data.sheetId)
+        && data.entries is map
+        && data.entries.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidUserPreferences(data) {
+      return data.keys().hasAll([
+          'ownerId', 'dailyActivity', 'activeSheet', 'activeTab', 'search',
+          'selectedTopic', 'difficulty', 'status', 'viewMode',
+          'collapsedTopics', 'expandedNotes', 'timerMode', 'timerSeconds',
+          'theme', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'ownerId', 'dailyActivity', 'activeSheet', 'activeTab', 'search',
+          'selectedTopic', 'difficulty', 'status', 'viewMode',
+          'collapsedTopics', 'expandedNotes', 'timerMode', 'timerSeconds',
+          'theme', 'createdAt', 'updatedAt'
+        ])
+        && isValidId(data.ownerId)
+        && data.ownerId == request.auth.uid
+        && data.dailyActivity is map
+        && data.dailyActivity.size() <= 1500
+        && isValidSheetId(data.activeSheet)
+        && data.activeTab is string && data.activeTab.size() <= 24 && data.activeTab in ['sheet', 'topics', 'revision', 'export', 'deploy']
+        && data.search is string && data.search.size() <= 120
+        && data.selectedTopic is string && data.selectedTopic.size() >= 1 && data.selectedTopic.size() <= 64
+        && data.difficulty is string && data.difficulty.size() <= 16 && data.difficulty in ['All', 'Easy', 'Medium', 'Hard']
+        && data.status is string && data.status.size() <= 16 && data.status in ['all', 'todo', 'solved', 'revisit']
+        && data.viewMode is string && data.viewMode.size() <= 16 && data.viewMode in ['grouped', 'flat']
+        && data.collapsedTopics is map
+        && data.collapsedTopics.size() <= 100
+        && data.expandedNotes is map
+        && data.expandedNotes.size() <= 500
+        && data.timerMode is string && data.timerMode.size() <= 16 && data.timerMode in ['25m', '45m', 'stopwatch']
+        && data.timerSeconds is number && data.timerSeconds >= 0 && data.timerSeconds <= 86400
+        && data.theme is string && data.theme.size() <= 16 && data.theme in ['light', 'dark']
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    match /userSheets/{docKey} {
+      allow get: if isSignedIn() && isValidId(docKey) && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(docKey)
+        && isValidUserSheet(incoming())
+        && docKey == request.auth.uid + '__' + incoming().sheetId
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(docKey)
+        && isValidUserSheet(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().sheetId == existing().sheetId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['entries', 'updatedAt']);
+      allow delete: if isVerified()
+        && isValidId(docKey)
+        && existing().ownerId == request.auth.uid;
+    }
+
+    match /userPreferences/{userId} {
+      allow get: if isSignedIn() && isValidId(userId) && userId == request.auth.uid && existing().ownerId == request.auth.uid;
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isVerified()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserPreferences(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerified()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && isValidUserPreferences(incoming())
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'dailyActivity', 'activeSheet', 'activeTab', 'search',
+          'selectedTopic', 'difficulty', 'status', 'viewMode',
+          'collapsedTopics', 'expandedNotes', 'timerMode', 'timerSeconds',
+          'theme', 'updatedAt'
+        ]);
+      allow delete: if isVerified()
+        && isValidId(userId)
+        && userId == request.auth.uid
+        && existing().ownerId == request.auth.uid;
+    }
+  }
+}
