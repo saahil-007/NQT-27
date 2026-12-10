@@ -58,7 +58,11 @@ export function ProblemDrawer({
   onUpdateNote,
   onStartTimerForProblem,
 }: ProblemDrawerProps) {
-  const [showHint, setShowHint] = useState(true);
+  const [showHint, setShowHint] = useState(false);
+
+  useEffect(() => {
+    setShowHint(false);
+  }, [problem?.id]);
 
   useEffect(() => {
     if (!problem) return;
@@ -189,14 +193,9 @@ export function ProblemDrawer({
 
           <div className="mt-4 border-b border-slate-200 pb-4 dark:border-slate-800">
             <div className="flex items-center justify-between gap-2">
-              <div>
-                <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
-                  Core Pattern &amp; Hint
-                </h3>
-                <p className="text-xs text-slate-500 dark:text-slate-400">
-                  Pattern: {problem.pattern}
-                </p>
-              </div>
+              <h3 className="font-display text-sm font-semibold text-slate-900 dark:text-slate-100">
+                Approach Hint
+              </h3>
               <button
                 type="button"
                 onClick={() => setShowHint((prev) => !prev)}
@@ -217,12 +216,15 @@ export function ProblemDrawer({
             </div>
 
             {showHint ? (
-              <p className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
-                {insight.hint}
-              </p>
+              <div className="mt-3 rounded-lg border border-slate-200 bg-slate-50 p-3.5 text-sm leading-relaxed text-slate-700 dark:border-slate-800 dark:bg-slate-950 dark:text-slate-300">
+                <p className="mb-1.5 text-xs font-semibold text-indigo-600 dark:text-indigo-400">
+                  Pattern: {problem.pattern}
+                </p>
+                <p>{insight.hint}</p>
+              </div>
             ) : (
-              <p className="mt-3 text-xs italic text-slate-400 dark:text-slate-500">
-                Hint hidden so you can attempt the problem independently first.
+              <p className="mt-2.5 text-xs text-slate-400 dark:text-slate-500">
+                Hidden so you can attempt the problem independently first.
               </p>
             )}
           </div>

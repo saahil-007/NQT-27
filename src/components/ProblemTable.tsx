@@ -24,8 +24,9 @@ interface ProblemTableProps {
   progress: ProgressMap;
   viewMode: ViewMode;
   highlightedId: number | null;
+  hasActiveFilter: boolean;
   collapsedTopics: Record<string, boolean>;
-  onToggleTopic: (topic: string) => void;
+  onToggleTopic: (topicKey: string, currentlyCollapsed: boolean) => void;
   onToggleSolved: (id: number) => void;
   onToggleRevisit: (id: number) => void;
   onOpenDrawer: (problem: CodingProblem) => void;
@@ -97,6 +98,7 @@ export function ProblemTable({
   progress,
   viewMode,
   highlightedId,
+  hasActiveFilter,
   collapsedTopics,
   onToggleTopic,
   onToggleSolved,
@@ -178,8 +180,12 @@ export function ProblemTable({
                       <span className={`h-1.5 w-1.5 rounded-full ${diffStyle.dot}`} aria-hidden="true" />
                       {problem.difficulty}
                     </span>
-                    <span>·</span>
-                    <span className="truncate">{problem.pattern}</span>
+                    {viewMode === 'flat' && (
+                      <>
+                        <span>·</span>
+                        <span className="truncate">{problem.topic}</span>
+                      </>
+                    )}
                   </div>
                 </div>
               </div>
@@ -293,11 +299,11 @@ export function ProblemTable({
             >
               {problem.title}
             </button>
-            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-xs text-slate-500 dark:text-slate-400">
-              <span>{problem.topic}</span>
-              <span aria-hidden="true">·</span>
-              <span>{problem.pattern}</span>
-            </div>
+            {viewMode === 'flat' && (
+              <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
+                {problem.topic}
+              </p>
+            )}
           </td>
 
           <td className="w-24 px-3 py-3 align-top">
@@ -393,7 +399,12 @@ export function ProblemTable({
 
         const solvedInGroup = groupProblems.filter((p) => progress[p.id]?.solved).length;
         const collapseKey = `${sheetId}:${topic}`;
-        const isCollapsed = Boolean(collapsedTopics[collapseKey] ?? collapsedTopics[topic]);
+        const savedCollapse = collapsedTopics[collapseKey] ?? collapsedTopics[topic];
+        const isCollapsed = hasActiveFilter
+          ? false
+          : savedCollapse !== undefined
+            ? Boolean(savedCollapse)
+            : true;
         const pct = Math.round((solvedInGroup / groupProblems.length) * 100);
 
         return (
@@ -404,9 +415,11 @@ export function ProblemTable({
           >
             <button
               type="button"
-              onClick={() => onToggleTopic(collapseKey)}
+              onClick={() => onToggleTopic(collapseKey, isCollapsed)}
               aria-expanded={!isCollapsed}
-              className="flex w-full items-center justify-between gap-4 border-b border-slate-200 bg-slate-50/90 px-4 py-3 text-left transition-colors hover:bg-slate-100/80 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-indigo-600 dark:border-slate-800 dark:bg-slate-950/90 dark:hover:bg-slate-900"
+              className={`flex w-full items-center justify-between gap-4 bg-slate-50/90 px-4 py-3 text-left transition-colors hover:bg-slate-100/80 focus-visible:outline-2 focus-visible:outline-inset focus-visible:outline-indigo-600 dark:bg-slate-950/90 dark:hover:bg-slate-900 ${
+                isCollapsed ? '' : 'border-b border-slate-200 dark:border-slate-800'
+              }`}
             >
               <div className="flex items-center gap-2.5 min-w-0">
                 {isCollapsed ? (

@@ -594,11 +594,14 @@ export default function App() {
     setTimerRunning(true);
   };
 
-  const handleToggleTopicCollapse = (collapseKey: string) => {
+  const handleToggleTopicCollapse = (
+    collapseKey: string,
+    currentlyCollapsed: boolean
+  ) => {
     updateUi({
       collapsedTopics: {
         ...collapsedTopics,
-        [collapseKey]: !collapsedTopics[collapseKey],
+        [collapseKey]: !currentlyCollapsed,
       },
     });
   };
@@ -694,6 +697,12 @@ export default function App() {
               progress={progress}
               viewMode={viewMode}
               highlightedId={null}
+              hasActiveFilter={
+                Boolean(search.trim()) ||
+                selectedTopic !== 'All' ||
+                difficulty !== 'All' ||
+                status !== 'all'
+              }
               collapsedTopics={collapsedTopics}
               onToggleTopic={handleToggleTopicCollapse}
               onToggleSolved={toggleSolved}

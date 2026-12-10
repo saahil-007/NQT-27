@@ -95,7 +95,7 @@ export function FilterToolbar({
             <button
               type="button"
               onClick={() => onViewModeChange('grouped')}
-              title="Group by topic"
+              title="Group problems by topic"
               className={`inline-flex items-center gap-1 rounded-md px-2.5 py-1 text-xs font-medium transition-colors ${
                 viewMode === 'grouped'
                   ? 'bg-white text-slate-900 shadow-xs dark:bg-slate-800 dark:text-slate-100'
@@ -103,7 +103,7 @@ export function FilterToolbar({
               }`}
             >
               <Layers className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Topics</span>
+              <span>Grouped</span>
             </button>
             <button
               type="button"
@@ -116,7 +116,7 @@ export function FilterToolbar({
               }`}
             >
               <LayoutList className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>List</span>
+              <span>Flat</span>
             </button>
           </div>
         </div>

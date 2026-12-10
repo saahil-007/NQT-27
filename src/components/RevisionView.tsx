@@ -100,7 +100,7 @@ export function RevisionView({
                         </button>
                       </div>
                       <p className="mt-0.5 text-xs text-slate-500 dark:text-slate-400">
-                        {problem.topic} · {problem.pattern} · {problem.difficulty}
+                        {problem.topic} · {problem.difficulty}
                       </p>
                     </div>
                   </div>
